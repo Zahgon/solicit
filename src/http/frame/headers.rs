@@ -1,4 +1,3 @@
-//! The module contains the implementation of the `HEADERS` frame and associated flags.
 
 use std::io;
 use std::borrow::Cow;
@@ -6,11 +5,6 @@ use std::borrow::Cow;
 use http::StreamId;
 use http::frame::{FrameBuilder, FrameIR, Flag, Frame, FrameHeader, RawFrame, parse_padded_payload};
 
-/// An enum representing the flags that a `HeadersFrame` can have.
-/// The integer representation associated to each variant is that flag's
-/// bitmask.
-///
-/// HTTP/2 spec, section 6.2.
 #[derive(Clone)]
 #[derive(PartialEq)]
 #[derive(Debug)]
@@ -24,289 +18,83 @@ pub enum HeadersFlag {
 
 impl Flag for HeadersFlag {
     #[inline]
-    fn bitmask(&self) -> u8 {
-        *self as u8
-    }
+    fn bitmask(&self) -> u8 { panic!("STUB: not implemented") }
 }
 
-/// The struct represents the dependency information that can be attached to
-/// a stream and sent within a HEADERS frame (one with the Priority flag set).
 #[derive(PartialEq)]
 #[derive(Debug)]
 #[derive(Clone)]
 pub struct StreamDependency {
-    /// The ID of the stream that a particular stream depends on
+    
     pub stream_id: StreamId,
-    /// The weight for the stream. The value exposed (and set) here is always
-    /// in the range [0, 255], instead of [1, 256] \(as defined in section 5.3.2.)
-    /// so that the value fits into a `u8`.
+    
     pub weight: u8,
-    /// A flag indicating whether the stream dependency is exclusive.
+    
     pub is_exclusive: bool,
 }
 
 impl StreamDependency {
-    /// Creates a new `StreamDependency` with the given stream ID, weight, and
-    /// exclusivity.
-    pub fn new(stream_id: StreamId, weight: u8, is_exclusive: bool) -> StreamDependency {
-        StreamDependency {
-            stream_id: stream_id,
-            weight: weight,
-            is_exclusive: is_exclusive,
-        }
-    }
+    
+    pub fn new(stream_id: StreamId, weight: u8, is_exclusive: bool) -> StreamDependency { panic!("STUB: not implemented") }
 
-    /// Parses the first 5 bytes in the buffer as a `StreamDependency`.
-    /// (Each 5-byte sequence is always decodable into a stream dependency
-    /// structure).
-    ///
-    /// # Panics
-    ///
-    /// If the given buffer has less than 5 elements, the method will panic.
-    pub fn parse(buf: &[u8]) -> StreamDependency {
-        // The most significant bit of the first byte is the "E" bit indicating
-        // whether the dependency is exclusive.
-        let is_exclusive = buf[0] & 0x80 != 0;
-        let stream_id = {
-            // Parse the first 4 bytes into a u32...
-            let mut id = unpack_octets_4!(buf, 0, u32);
-            // ...clear the first bit since the stream id is only 31 bits.
-            id &= !(1 << 31);
-            id
-        };
+    pub fn parse(buf: &[u8]) -> StreamDependency { panic!("STUB: not implemented") }
 
-        StreamDependency {
-            stream_id: stream_id,
-            weight: buf[4],
-            is_exclusive: is_exclusive,
-        }
-    }
-
-    /// Serializes the `StreamDependency` into a 5-byte buffer representing the
-    /// dependency description, as described in section 6.2. of the HTTP/2
-    /// spec:
-    ///
-    /// ```notest
-    ///  0                   1                   2                   3
-    ///  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
-    /// +-+-------------+-----------------------------------------------+
-    /// |E|                 Stream Dependency  (31)                     |
-    /// +-+-------------+-----------------------------------------------+
-    /// |  Weight  (8)  |
-    /// +-+-------------+-----------------------------------------------+
-    /// ```
-    ///
-    /// Where "E" is set if the dependency is exclusive.
-    pub fn serialize(&self) -> [u8; 5] {
-        let e_bit = if self.is_exclusive {
-            1 << 7
-        } else {
-            0
-        };
-        [(((self.stream_id >> 24) & 0x000000FF) as u8) | e_bit,
-         (((self.stream_id >> 16) & 0x000000FF) as u8),
-         (((self.stream_id >>  8) & 0x000000FF) as u8),
-         (((self.stream_id      ) & 0x000000FF) as u8),
-         self.weight]
-    }
+    pub fn serialize(&self) -> [u8; 5] { panic!("STUB: not implemented") }
 }
 
-/// A struct representing the HEADERS frames of HTTP/2, as defined in the
-/// HTTP/2 spec, section 6.2.
 #[derive(PartialEq)]
 #[derive(Debug)]
 #[derive(Clone)]
 pub struct HeadersFrame<'a> {
-    /// The header fragment bytes stored within the frame.
+    
     header_fragment: Cow<'a, [u8]>,
-    /// The ID of the stream with which this frame is associated
+    
     pub stream_id: StreamId,
-    /// The stream dependency information, if any.
+    
     pub stream_dep: Option<StreamDependency>,
-    /// The length of the padding, if any.
+    
     pub padding_len: Option<u8>,
-    /// The set of flags for the frame, packed into a single byte.
+    
     flags: u8,
 }
 
 impl<'a> HeadersFrame<'a> {
-    /// Creates a new `HeadersFrame` with the given header fragment and stream
-    /// ID. No padding, no stream dependency, and no flags are set.
-    pub fn new(fragment: Vec<u8>, stream_id: StreamId) -> HeadersFrame<'a> {
-        HeadersFrame {
-            header_fragment: Cow::Owned(fragment),
-            stream_id: stream_id,
-            stream_dep: None,
-            padding_len: None,
-            flags: 0,
-        }
-    }
+    
+    pub fn new(fragment: Vec<u8>, stream_id: StreamId) -> HeadersFrame<'a> { panic!("STUB: not implemented") }
 
-    /// Creates a new `HeadersFrame` with the given header fragment, stream ID
-    /// and stream dependency information. No padding and no flags are set.
     pub fn with_dependency(fragment: Vec<u8>,
                            stream_id: StreamId,
                            stream_dep: StreamDependency)
-                           -> HeadersFrame<'a> {
-        HeadersFrame {
-            header_fragment: Cow::Owned(fragment),
-            stream_id: stream_id,
-            stream_dep: Some(stream_dep),
-            padding_len: None,
-            flags: HeadersFlag::Priority.bitmask(),
-        }
-    }
+                           -> HeadersFrame<'a> { panic!("STUB: not implemented") }
 
-    /// Returns whether this frame ends the headers. If not, there MUST be a
-    /// number of follow up CONTINUATION frames that send the rest of the
-    /// header data.
-    pub fn is_headers_end(&self) -> bool {
-        self.is_set(HeadersFlag::EndHeaders)
-    }
+    pub fn is_headers_end(&self) -> bool { panic!("STUB: not implemented") }
 
-    /// Returns whther this frame ends the stream it is associated with.
-    pub fn is_end_of_stream(&self) -> bool {
-        self.is_set(HeadersFlag::EndStream)
-    }
+    pub fn is_end_of_stream(&self) -> bool { panic!("STUB: not implemented") }
 
-    /// Sets the padding length for the frame, as well as the corresponding
-    /// Padded flag.
-    pub fn set_padding(&mut self, padding_len: u8) {
-        self.padding_len = Some(padding_len);
-        self.set_flag(HeadersFlag::Padded);
-    }
+    pub fn set_padding(&mut self, padding_len: u8) { panic!("STUB: not implemented") }
 
-    /// Returns the length of the payload of the current frame, including any
-    /// possible padding in the number of bytes.
-    fn payload_len(&self) -> u32 {
-        let padding = if self.is_set(HeadersFlag::Padded) {
-            1 + self.padding_len.unwrap_or(0) as u32
-        } else {
-            0
-        };
-        let priority = if self.is_set(HeadersFlag::Priority) {
-            5
-        } else {
-            0
-        };
+    fn payload_len(&self) -> u32 { panic!("STUB: not implemented") }
 
-        self.header_fragment.len() as u32 + priority + padding
-    }
+    pub fn header_fragment(&self) -> &[u8] { panic!("STUB: not implemented") }
 
-    pub fn header_fragment(&self) -> &[u8] {
-        &self.header_fragment
-    }
-
-    /// Sets the given flag for the frame.
-    pub fn set_flag(&mut self, flag: HeadersFlag) {
-        self.flags |= flag.bitmask();
-    }
+    pub fn set_flag(&mut self, flag: HeadersFlag) { panic!("STUB: not implemented") }
 }
 
 impl<'a> Frame<'a> for HeadersFrame<'a> {
-    /// The type that represents the flags that the particular `Frame` can take.
-    /// This makes sure that only valid `Flag`s are used with each `Frame`.
+    
     type FlagType = HeadersFlag;
 
-    /// Creates a new `HeadersFrame` with the given `RawFrame` (i.e. header and
-    /// payload), if possible.
-    ///
-    /// # Returns
-    ///
-    /// `None` if a valid `HeadersFrame` cannot be constructed from the given
-    /// `RawFrame`. The stream ID *must not* be 0.
-    ///
-    /// Otherwise, returns a newly constructed `HeadersFrame`.
-    fn from_raw(raw_frame: &'a RawFrame) -> Option<HeadersFrame<'a>> {
-        // Unpack the header
-        let (len, frame_type, flags, stream_id) = raw_frame.header();
-        // Check that the frame type is correct for this frame implementation
-        if frame_type != 0x1 {
-            return None;
-        }
-        // Check that the length given in the header matches the payload
-        // length; if not, something went wrong and we do not consider this a
-        // valid frame.
-        if (len as usize) != raw_frame.payload().len() {
-            return None;
-        }
-        // Check that the HEADERS frame is not associated to stream 0
-        if stream_id == 0 {
-            return None;
-        }
+    fn from_raw(raw_frame: &'a RawFrame) -> Option<HeadersFrame<'a>> { panic!("STUB: not implemented") }
 
-        // First, we get a slice containing the actual payload, depending on if
-        // the frame is padded.
-        let padded = (flags & HeadersFlag::Padded.bitmask()) != 0;
-        let (actual, pad_len) = if padded {
-            match parse_padded_payload(&raw_frame.payload()) {
-                Some((data, pad_len)) => (data, Some(pad_len)),
-                None => return None,
-            }
-        } else {
-            (raw_frame.payload(), None)
-        };
+    fn is_set(&self, flag: HeadersFlag) -> bool { panic!("STUB: not implemented") }
 
-        // From the actual payload we extract the stream dependency info, if
-        // the appropriate flag is set.
-        let priority = (flags & HeadersFlag::Priority.bitmask()) != 0;
-        let (data, stream_dep) = if priority {
-            (&actual[5..], Some(StreamDependency::parse(&actual[..5])))
-        } else {
-            (actual, None)
-        };
+    fn get_stream_id(&self) -> StreamId { panic!("STUB: not implemented") }
 
-        Some(HeadersFrame {
-            header_fragment: Cow::Borrowed(data),
-            stream_id: stream_id,
-            stream_dep: stream_dep,
-            padding_len: pad_len,
-            flags: flags,
-        })
-    }
-
-    /// Tests if the given flag is set for the frame.
-    fn is_set(&self, flag: HeadersFlag) -> bool {
-        (self.flags & flag.bitmask()) != 0
-    }
-
-    /// Returns the `StreamId` of the stream to which the frame is associated.
-    ///
-    /// A `SettingsFrame` always has to be associated to stream `0`.
-    fn get_stream_id(&self) -> StreamId {
-        self.stream_id
-    }
-
-    /// Returns a `FrameHeader` based on the current state of the `Frame`.
-    fn get_header(&self) -> FrameHeader {
-        (self.payload_len(), 0x1, self.flags, self.stream_id)
-    }
+    fn get_header(&self) -> FrameHeader { panic!("STUB: not implemented") }
 }
 
 impl<'a> FrameIR for HeadersFrame<'a> {
-    fn serialize_into<B: FrameBuilder>(self, b: &mut B) -> io::Result<()> {
-        try!(b.write_header(self.get_header()));
-        let padded = self.is_set(HeadersFlag::Padded);
-        if padded {
-            try!(b.write_all(&[self.padding_len.unwrap_or(0)]));
-        }
-        // The stream dependency fields follow, if the priority flag is set
-        if self.is_set(HeadersFlag::Priority) {
-            let dep_buf = match self.stream_dep {
-                Some(ref dep) => dep.serialize(),
-                None => panic!("Priority flag set, but no dependency information given"),
-            };
-            try!(b.write_all(&dep_buf));
-        }
-        // Now the actual headers fragment
-        try!(b.write_all(&self.header_fragment));
-        // Finally, add the trailing padding, if required
-        if padded {
-            try!(b.write_padding(self.padding_len.unwrap_or(0)));
-        }
-
-        Ok(())
-    }
+    fn serialize_into<B: FrameBuilder>(self, b: &mut B) -> io::Result<()> { panic!("STUB: not implemented") }
 }
 
 #[cfg(test)]
@@ -316,8 +104,6 @@ mod tests {
     use http::tests::common::{raw_frame_from_parts, serialize_frame};
     use http::frame::{pack_header, Frame};
 
-    /// Tests that a stream dependency structure can be correctly parsed by the
-    /// `StreamDependency::parse` method.
     #[test]
     fn test_parse_stream_dependency() {
         {
@@ -327,29 +113,29 @@ mod tests {
 
             assert_eq!(dep.stream_id, 1);
             assert_eq!(dep.weight, 5);
-            // This one was not exclusive!
+            
             assert!(!dep.is_exclusive)
         }
         {
-            // Most significant bit set => is exclusive!
+            
             let buf = [128, 0, 0, 1, 5];
 
             let dep = StreamDependency::parse(&buf);
 
             assert_eq!(dep.stream_id, 1);
             assert_eq!(dep.weight, 5);
-            // This one was indeed exclusive!
+            
             assert!(dep.is_exclusive)
         }
         {
-            // Most significant bit set => is exclusive!
+            
             let buf = [255, 255, 255, 255, 5];
 
             let dep = StreamDependency::parse(&buf);
 
             assert_eq!(dep.stream_id, (1 << 31) - 1);
             assert_eq!(dep.weight, 5);
-            // This one was indeed exclusive!
+            
             assert!(dep.is_exclusive);
         }
         {
@@ -359,13 +145,11 @@ mod tests {
 
             assert_eq!(dep.stream_id, (1 << 31) - 1);
             assert_eq!(dep.weight, 5);
-            // This one was not exclusive!
+            
             assert!(!dep.is_exclusive);
         }
     }
 
-    /// Tests that a stream dependency structure can be correctly serialized by
-    /// the `StreamDependency::serialize` method.
     #[test]
     fn test_serialize_stream_dependency() {
         {
@@ -375,14 +159,14 @@ mod tests {
             assert_eq!(buf, dep.serialize());
         }
         {
-            // Most significant bit set => is exclusive!
+            
             let buf = [128, 0, 0, 1, 5];
             let dep = StreamDependency::new(1, 5, true);
 
             assert_eq!(buf, dep.serialize());
         }
         {
-            // Most significant bit set => is exclusive!
+            
             let buf = [255, 255, 255, 255, 5];
             let dep = StreamDependency::new((1 << 31) - 1, 5, true);
 
@@ -396,8 +180,6 @@ mod tests {
         }
     }
 
-    /// Tests that a simple HEADERS frame is correctly parsed. The frame does
-    /// not contain any padding nor priority information.
     #[test]
     fn test_headers_frame_parse_simple() {
         let data = b"123";
@@ -414,7 +196,6 @@ mod tests {
         assert!(frame.padding_len.is_none());
     }
 
-    /// Tests that a HEADERS frame with padding is correctly parsed.
     #[test]
     fn test_headers_frame_parse_with_padding() {
         let data = b"123";
@@ -431,8 +212,6 @@ mod tests {
         assert_eq!(frame.padding_len.unwrap(), 6);
     }
 
-    /// Tests that a HEADERS frame with the priority flag (and necessary fields)
-    /// is correctly parsed.
     #[test]
     fn test_headers_frame_parse_with_priority() {
         let data = b"123";
@@ -456,8 +235,6 @@ mod tests {
         assert!(frame.padding_len.is_none());
     }
 
-    /// Tests that a HEADERS frame with both padding and priority gets
-    /// correctly parsed.
     #[test]
     fn test_headers_frame_parse_padding_and_priority() {
         let data = b"123";
@@ -482,7 +259,6 @@ mod tests {
         assert_eq!(frame.padding_len.unwrap(), 4);
     }
 
-    /// Tests that a HEADERS with stream ID 0 is considered invalid.
     #[test]
     fn test_headers_frame_parse_invalid_stream_id() {
         let data = b"123";
@@ -495,8 +271,6 @@ mod tests {
         assert!(frame.is_none());
     }
 
-    /// Tests that the `HeadersFrame::parse` method considers any frame with
-    /// a frame ID other than 1 in the frame header invalid.
     #[test]
     fn test_headers_frame_parse_invalid_type() {
         let data = b"123";
@@ -509,8 +283,6 @@ mod tests {
         assert!(frame.is_none());
     }
 
-    /// Tests that a simple HEADERS frame (no padding, no priority) gets
-    /// correctly serialized.
     #[test]
     fn test_headers_frame_serialize_simple() {
         let data = b"123";
@@ -531,7 +303,6 @@ mod tests {
         assert_eq!(expected, actual);
     }
 
-    /// Tests that a HEADERS frame with padding is correctly serialized.
     #[test]
     fn test_headers_frame_serialize_with_padding() {
         let data = b"123";
@@ -553,7 +324,6 @@ mod tests {
         assert_eq!(expected, actual);
     }
 
-    /// Tests that a HEADERS frame with priority gets correctly serialized.
     #[test]
     fn test_headers_frame_serialize_with_priority() {
         let data = b"123";
@@ -581,8 +351,6 @@ mod tests {
         assert_eq!(expected, actual);
     }
 
-    /// Tests that a HEADERS frame with both padding and a priority gets correctly
-    /// serialized.
     #[test]
     fn test_headers_frame_serialize_padding_and_priority() {
         let data = b"123";
@@ -612,8 +380,6 @@ mod tests {
         assert_eq!(expected, actual);
     }
 
-    /// Tests that the `HeadersFrame::is_headers_end` method returns the correct
-    /// value depending on the `EndHeaders` flag being set or not.
     #[test]
     fn test_headers_frame_is_headers_end() {
         let mut frame = HeadersFrame::new(vec![], 1);

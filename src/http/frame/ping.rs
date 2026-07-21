@@ -1,4 +1,3 @@
-//! Implements the `PING` HTTP/2 frame.
 
 use std::io;
 
@@ -12,19 +11,15 @@ use http::frame::{
     Flag,
 };
 
-/// Ping frames are always 8 bytes
 pub const PING_FRAME_LEN: u32 = 8;
-/// The frame type of the `PING` frame.
+
 pub const PING_FRAME_TYPE: u8 = 0x6;
 
 pub struct PingFlag;
 impl Flag for PingFlag {
-    fn bitmask(&self) -> u8 {
-        0x1
-    }
+    fn bitmask(&self) -> u8 { panic!("STUB: not implemented") }
 }
 
-/// The struct represents the `PINg` HTTP/2 frame.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PingFrame {
     opaque_data: u64,
@@ -32,83 +27,32 @@ pub struct PingFrame {
 }
 
 impl PingFrame {
-    /// Create a new `PING` frame
-    pub fn new() -> Self {
-        PingFrame {
-            opaque_data: 0,
-            flags: 0,
-        }
-    }
+    
+    pub fn new() -> Self { panic!("STUB: not implemented") }
 
-    /// Create a new PING frame with ACK set
-    pub fn new_ack(opaque_data: u64) -> Self {
-        PingFrame {
-            opaque_data: opaque_data,
-            flags: 1,
-        }
-    }
+    pub fn new_ack(opaque_data: u64) -> Self { panic!("STUB: not implemented") }
 
-    /// Create a new `PING` frame with the given opaque_data
-    pub fn with_data(opaque_data: u64) -> Self {
-        PingFrame {
-            opaque_data: opaque_data,
-            flags: 0,
-        }
-    }
+    pub fn with_data(opaque_data: u64) -> Self { panic!("STUB: not implemented") }
 
-    pub fn is_ack(&self) -> bool {
-        self.is_set(PingFlag)
-    }
+    pub fn is_ack(&self) -> bool { panic!("STUB: not implemented") }
 
-    pub fn opaque_data(&self) -> u64 {
-        self.opaque_data
-    }
+    pub fn opaque_data(&self) -> u64 { panic!("STUB: not implemented") }
 }
 
 impl<'a> Frame<'a> for PingFrame {
     type FlagType = PingFlag;
 
-    fn from_raw(raw_frame: &'a RawFrame<'a>) -> Option<Self> {
-        let (payload_len, frame_type, flags, stream_id) = raw_frame.header();
-        if payload_len != PING_FRAME_LEN {
-            return None;
-        }
-        if frame_type != PING_FRAME_TYPE {
-            return None;
-        }
-        if stream_id != 0x0 {
-            return None;
-        }
+    fn from_raw(raw_frame: &'a RawFrame<'a>) -> Option<Self> { panic!("STUB: not implemented") }
 
-        let data = unpack_octets_4!(raw_frame.payload(), 0, u64) << 32 |
-                   unpack_octets_4!(raw_frame.payload(), 4, u64);
+    fn is_set(&self, flag: PingFlag) -> bool { panic!("STUB: not implemented") }
 
-        Some(PingFrame {
-            opaque_data: data,
-            flags: flags,
-        })
-    }
+    fn get_stream_id(&self) -> StreamId { panic!("STUB: not implemented") }
 
-    fn is_set(&self, flag: PingFlag) -> bool {
-        (flag.bitmask() & self.flags) != 0
-    }
-
-    fn get_stream_id(&self) -> StreamId {
-        0
-    }
-
-    fn get_header(&self) -> FrameHeader {
-        (PING_FRAME_LEN, PING_FRAME_TYPE, self.flags, 0)
-    }
+    fn get_header(&self) -> FrameHeader { panic!("STUB: not implemented") }
 }
 
 impl<'a> FrameIR for PingFrame {
-    fn serialize_into<B: FrameBuilder>(self, builder: &mut B) -> io::Result<()> {
-        try!(builder.write_header(self.get_header()));
-        try!(builder.write_u32((self.opaque_data >> 32) as u32));
-        try!(builder.write_u32(self.opaque_data as u32));
-        Ok(())
-    }
+    fn serialize_into<B: FrameBuilder>(self, builder: &mut B) -> io::Result<()> { panic!("STUB: not implemented") }
 }
 
 #[cfg(test)]

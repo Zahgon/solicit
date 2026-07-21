@@ -1,17 +1,13 @@
-//! Implements the `GOAWAY` HTTP/2 frame.
 
 use std::io;
 
 use http::{ErrorCode, StreamId};
 use http::frame::{Frame, FrameIR, FrameBuilder, FrameHeader, RawFrame, NoFlag, parse_stream_id};
 
-/// The minimum size for the `GOAWAY` frame payload.
-/// It is 8 octets, as the last stream id and error code are required parts of the GOAWAY frame.
 pub const GOAWAY_MIN_FRAME_LEN: u32 = 8;
-/// The frame type of the `GOAWAY` frame.
+
 pub const GOAWAY_FRAME_TYPE: u8 = 0x7;
 
-/// The struct represents the `GOAWAY` HTTP/2 frame.
 #[derive(Clone, Debug, PartialEq)]
 pub struct GoawayFrame<'a> {
     last_stream_id: StreamId,
@@ -21,106 +17,34 @@ pub struct GoawayFrame<'a> {
 }
 
 impl<'a> GoawayFrame<'a> {
-    /// Create a new `GOAWAY` frame with the given error code and no debug data.
-    pub fn new(last_stream_id: StreamId, error_code: ErrorCode) -> Self {
-        GoawayFrame {
-            last_stream_id: last_stream_id,
-            raw_error_code: error_code.into(),
-            debug_data: None,
-            flags: 0,
-        }
-    }
+    
+    pub fn new(last_stream_id: StreamId, error_code: ErrorCode) -> Self { panic!("STUB: not implemented") }
 
-    /// Create a new `GOAWAY` frame with the given parts.
-    pub fn with_debug_data(last_stream_id: StreamId, raw_error: u32, debug_data: &'a [u8]) -> Self {
-        GoawayFrame {
-            last_stream_id: last_stream_id,
-            raw_error_code: raw_error,
-            debug_data: Some(debug_data),
-            flags: 0,
-        }
-    }
+    pub fn with_debug_data(last_stream_id: StreamId, raw_error: u32, debug_data: &'a [u8]) -> Self { panic!("STUB: not implemented") }
 
-    /// Returns the interpreted error code of the frame. Any unknown error codes are mapped into
-    /// the `InternalError` variant of the enum.
-    pub fn error_code(&self) -> ErrorCode {
-        self.raw_error_code.into()
-    }
+    pub fn error_code(&self) -> ErrorCode { panic!("STUB: not implemented") }
 
-    /// Returns the original raw error code of the frame. If the code is unknown, it will not be
-    /// changed.
-    pub fn raw_error_code(&self) -> u32 {
-        self.raw_error_code
-    }
+    pub fn raw_error_code(&self) -> u32 { panic!("STUB: not implemented") }
 
-    /// Returns the associated last stream ID.
-    pub fn last_stream_id(&self) -> StreamId {
-        self.last_stream_id
-    }
+    pub fn last_stream_id(&self) -> StreamId { panic!("STUB: not implemented") }
 
-    /// Returns the debug data associated with the frame.
-    pub fn debug_data(&self) -> Option<&[u8]> {
-        self.debug_data
-    }
+    pub fn debug_data(&self) -> Option<&[u8]> { panic!("STUB: not implemented") }
 
-    /// Returns the total length of the frame's payload, including any debug data.
-    pub fn payload_len(&self) -> u32 {
-        GOAWAY_MIN_FRAME_LEN + self.debug_data.map_or(0, |d| d.len() as u32)
-    }
+    pub fn payload_len(&self) -> u32 { panic!("STUB: not implemented") }
 }
 
 impl<'a> Frame<'a> for GoawayFrame<'a> {
     type FlagType = NoFlag;
 
-    fn from_raw(raw_frame: &'a RawFrame<'a>) -> Option<Self> {
-        let (payload_len, frame_type, flags, stream_id) = raw_frame.header();
-        if payload_len < GOAWAY_MIN_FRAME_LEN {
-            return None;
-        }
-        if frame_type != GOAWAY_FRAME_TYPE {
-            return None;
-        }
-        if stream_id != 0x0 {
-            return None;
-        }
+    fn from_raw(raw_frame: &'a RawFrame<'a>) -> Option<Self> { panic!("STUB: not implemented") }
 
-        let last_stream_id = parse_stream_id(raw_frame.payload());
-        let error = unpack_octets_4!(raw_frame.payload(), 4, u32);
-        let debug_data = if payload_len > GOAWAY_MIN_FRAME_LEN {
-            Some(&raw_frame.payload()[GOAWAY_MIN_FRAME_LEN as usize..])
-        } else {
-            None
-        };
-
-        Some(GoawayFrame {
-            last_stream_id: last_stream_id,
-            raw_error_code: error,
-            debug_data: debug_data,
-            flags: flags,
-        })
-    }
-
-    fn is_set(&self, _: NoFlag) -> bool {
-        false
-    }
-    fn get_stream_id(&self) -> StreamId {
-        0
-    }
-    fn get_header(&self) -> FrameHeader {
-        (self.payload_len(), GOAWAY_FRAME_TYPE, self.flags, 0)
-    }
+    fn is_set(&self, _: NoFlag) -> bool { panic!("STUB: not implemented") }
+    fn get_stream_id(&self) -> StreamId { panic!("STUB: not implemented") }
+    fn get_header(&self) -> FrameHeader { panic!("STUB: not implemented") }
 }
 
 impl<'a> FrameIR for GoawayFrame<'a> {
-    fn serialize_into<B: FrameBuilder>(self, builder: &mut B) -> io::Result<()> {
-        try!(builder.write_header(self.get_header()));
-        try!(builder.write_u32(self.last_stream_id));
-        try!(builder.write_u32(self.raw_error_code));
-        if let Some(buf) = self.debug_data {
-            try!(builder.write_all(buf));
-        }
-        Ok(())
-    }
+    fn serialize_into<B: FrameBuilder>(self, builder: &mut B) -> io::Result<()> { panic!("STUB: not implemented") }
 }
 
 #[cfg(test)]
@@ -182,7 +106,7 @@ mod tests {
 
     #[test]
     fn test_parse_invalid_length() {
-        // Too short!
+        
         let raw = raw_frame_from_parts((7, 0x1, 0, 0), vec![0, 0, 0, 0, 0, 0, 1]);
         assert!(GoawayFrame::from_raw(&raw).is_none(), "expected too short");
     }
